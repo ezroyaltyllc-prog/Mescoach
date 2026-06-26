@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="MES v5" />
+<meta name="theme-color" content="#0b0f14" />
+<title>MES v5 — Coach</title>
+<style>
+  :root{--bg:#0b0f14;--panel:#141b23;--panel2:#0f151d;--line:#243041;--gold:#c8a86b;--ink:#e9edf2;--mute:#8a98a8;--green:#3fb27f;--red:#e0625f;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;max-width:760px;margin:0 auto;padding:20px 16px calc(48px + env(safe-area-inset-bottom));}
+  h1{font-size:22px;font-weight:700;letter-spacing:.3px;margin:6px 0 2px}
+  h1 .accent{color:var(--gold);font-weight:600}
+  .sub{color:var(--mute);font-size:12px;letter-spacing:.5px;text-transform:uppercase;margin-bottom:14px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:12px}
+  .card h3{margin:0 0 12px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--gold);font-weight:600}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .stat .k{font-size:11px;color:var(--mute);letter-spacing:.5px;text-transform:uppercase}
+  .stat .v{font-size:20px;font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums}
+  .pos{color:var(--green)} .neg{color:var(--red)}
+  label{display:block;font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.5px;margin-top:10px}
+  input,select,textarea{display:block;width:100%;margin-top:5px;padding:11px;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:9px;font-size:16px;font-variant-numeric:tabular-nums;font-family:inherit}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold)}
+  textarea{resize:vertical;min-height:120px;line-height:1.5}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  button{padding:12px;border-radius:9px;font-weight:700;font-size:14px;border:1px solid var(--line);cursor:pointer;font-family:inherit}
+  .b-gold{background:var(--gold);color:#1a130a;border:none}
+  .b-win{background:transparent;color:var(--green);border-color:var(--green)}
+  .b-loss{background:transparent;color:var(--red);border-color:var(--red)}
+  .b-ghost{background:transparent;color:var(--ink)}
+  button:disabled{opacity:.35;cursor:not-allowed}
+  .mini{font-size:12px;color:var(--mute);margin-top:4px}
+  table{width:100%;border-collapse:collapse;margin-top:6px;font-size:13px;font-variant-numeric:tabular-nums}
+  th{text-align:right;color:var(--mute);font-weight:500;font-size:11px;text-transform:uppercase;padding:6px 4px;border-bottom:1px solid var(--line)}
+  th:first-child,td:first-child{text-align:left}
+  td{padding:9px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+  .note{font-size:12px;color:var(--mute);margin-top:3px}
+  .del{color:var(--mute);background:none;border:none;padding:2px 6px;font-size:16px;cursor:pointer}
+  .empty{color:var(--mute);font-size:13px;padding:10px 0}
+  svg{width:100%;height:90px;display:block;margin-top:4px}
+  .flag{font-size:12px;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
+  .flag.on{color:var(--green);border-color:var(--green)} .flag.off{color:var(--red);border-color:var(--red)}
+  .topline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:2px}
+  .coach{border:1px solid var(--gold);border-radius:14px;padding:16px;margin-top:12px}
+  .coach.green{background:rgba(63,178,127,.08);border-color:var(--green)}
+  .coach.gold{background:rgba(200,168,107,.08);border-color:var(--gold)}
+  .coach.red{background:rgba(224,98,95,.10);border-color:var(--red)}
+  .coach .lbl{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
+  .coach .msg{font-size:16px;line-height:1.5;font-weight:600}
+  .coach .cnote{font-size:13px;color:var(--mute);margin-top:8px;font-weight:400}
+  .bar{height:10px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);overflow:hidden;margin-top:8px}
+  .bar > span{display:block;height:100%;background:var(--gold)}
+  .barhead{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+  .tabs{display:flex;gap:8px;margin-top:14px}
+  .tabs button{flex:1;background:var(--panel2);color:var(--mute);border:1px solid var(--line)}
+  .tabs button.active{background:var(--gold);color:#1a130a;border:none}
+  .symbar{display:flex;gap:10px;margin-top:12px}
+  .symbar > div{flex:1}
+  .verdict{margin-top:14px;padding:12px;border-radius:9px;background:var(--panel2);border:1px solid var(--line);font-size:14px;line-height:1.5}
+  .verdict .score{font-weight:700;color:var(--gold)}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script type="text/babel" data-presets="react">
+const {useState,useEffect} = React;
+
+/* ---- contract specs (tick = price increment, tickVal = $ per tick / contract) ---- */
+const SYMBOLS = {
+  MES:{name:"Micro E-mini S&P 500", tick:0.25, tickVal:1.25},
+  MNQ:{name:"Micro E-mini Nasdaq-100", tick:0.25, tickVal:0.50},
+  MYM:{name:"Micro E-mini Dow", tick:1.0, tickVal:0.50},
+  M2K:{name:"Micro E-mini Russell 2000", tick:0.10, tickVal:0.50},
+  MGC:{name:"Micro Gold", tick:0.10, tickVal:1.00},
+  MCL:{name:"Micro WTI Crude", tick:0.01, tickVal:1.00},
+  ES:{name:"E-mini S&P 500", tick:0.25, tickVal:12.50},
+  NQ:{name:"E-mini Nasdaq-100", tick:0.25, tickVal:5.00},
+  YM:{name:"E-mini Dow", tick:1.0, tickVal:5.00},
+  RTY:{name:"E-mini Russell 2000", tick:0.10, tickVal:5.00},
+};
+
+const DEFAULT = {symbol:"MES",tick:0.25,tickVal:1.25,contractLabel:"MESU6",
+  startEq:50000,goal:3000,limit:2,loss:500,trades:[],journal:{}};
+
+function load(){try{var v=localStorage.getItem("mes_v6");return v?Object.assign({},DEFAULT,JSON.parse(v)):DEFAULT;}catch(e){return DEFAULT;}}
+function persist(s){try{localStorage.setItem("mes_v6",JSON.stringify(s));}catch(e){}}
+
+const fmt=n=>(n<0?'-$':'$')+Math.abs(n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmt0=n=>(n<0?'-$':'$')+Math.abs(n).toLocaleString(undefined,{maximumFractionDigits:0});
+const todayKey=()=>new Date().toDateString();
+
+function calcRR(e,s,t,c,tick,tv){c=c||1;var risk=Math.abs(e-s)/tick*tv*c,reward=Math.abs(t-e)/tick*tv*c;return{risk,reward,rr:risk?reward/risk:0};}
+function sessionOK(){var p=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit',weekday:'short',hour12:false}).formatToParts(new Date());var o={};p.forEach(x=>o[x.type]=x.value);if(o.weekday==='Sat'||o.weekday==='Sun')return false;var m=+o.hour*60+ +o.minute;return m>=570&&m<660;}
+
+function App(){
+  const [s,setS] = useState(load);
+  const [tab,setTab] = useState("trade");
+  const [form,setForm] = useState({entry:"",stop:"",target:"",contracts:"1",note:""});
+  const [,tick] = useState();
+  const [now,setNow] = useState(Date.now());
+  useEffect(()=>{persist(s);},[s]);
+  useEffect(()=>{const id=setInterval(()=>setNow(Date.now()),60000);return()=>clearInterval(id);},[]);
+
+  const up = patch => setS(prev=>Object.assign({},prev,patch));
+  const setSymbol = sym => {const m=SYMBOLS[sym];up({symbol:sym,tick:m.tick,tickVal:m.tickVal});};
+
+  /* derived */
+  const totalPnl = s.trades.reduce((a,b)=>a+b.pnl,0);
+  const equity = s.startEq+totalPnl;
+  const todays = s.trades.filter(t=>t.date===todayKey());
+  const todayPnl = todays.reduce((a,b)=>a+b.pnl,0);
+  const lossLocked = todayPnl<=-Math.abs(s.loss);
+  const tradeLocked = todays.length>=s.limit;
+  const locked = lossLocked||tradeLocked;
+  const goalHit = totalPnl>=s.goal;
+  const wins = s.trades.filter(t=>t.pnl>0).length;
+  const losses = s.trades.filter(t=>t.pnl<0).length;
+  const gw = s.trades.filter(t=>t.pnl>0).reduce((a,b)=>a+b.pnl,0);
+  const gl = Math.abs(s.trades.filter(t=>t.pnl<0).reduce((a,b)=>a+b.pnl,0));
+  const pf = gl?(gw/gl).toFixed(2):(gw?'∞':'—');
+  const avgr = s.trades.length?(s.trades.reduce((a,b)=>a+b.rr,0)/s.trades.length):0;
+  const inSession = sessionOK();
+
+  /* live setup math */
+  const e=+form.entry,st=+form.stop,tg=+form.target,c=+form.contracts||1;
+  const valid = e&&st&&tg;
+  const calc = valid?calcRR(e,st,tg,c,s.tick,s.tickVal):null;
+  let setupMsg="",setupScore=0;
+  if(calc){setupScore=50;setupMsg="🟡 Valid setup";
+    if(!inSession){setupScore-=40;setupMsg="🔴 Outside session — stand down";}
+    else if(calc.rr<2){setupScore-=30;setupMsg="🔴 Low quality (<2R)";}
+    else if(calc.rr>=3){setupScore+=30;setupMsg="🔥 A+ institutional setup";}
+    setupScore=Math.max(0,Math.min(100,setupScore));}
+
+  /* equity curve */
+  const pts=(()=>{let eq=s.startEq,p=[eq];s.trades.forEach(t=>{eq+=t.pnl;p.push(eq);});return p;})();
+  const maxDD=(()=>{let peak=pts[0],dd=0;pts.forEach(v=>{if(v>peak)peak=v;if(v-peak<dd)dd=v-peak;});return dd;})();
+
+  /* coach */
+  const coach=(()=>{
+    const last=s.trades.slice(-2);
+    if(goalHit) return{t:'green',m:'🟢 Goal cleared — up '+fmt0(totalPnl)+'. Bank it and walk. Knowing when to stop is the edge.',n:'Profit goal of '+fmt0(s.goal)+' reached.'};
+    if(lossLocked) return{t:'red',m:'🔴 Daily loss limit hit ('+fmt(todayPnl)+'). Done for today. Closing the platform IS the trade — it keeps the account alive.',n:'No more entries until tomorrow.'};
+    if(tradeLocked) return{t:'red',m:'🔴 Trade limit reached ('+todays.length+'/'+s.limit+'). Step away. Forcing one more is how green days turn red.',n:'Quality over quantity.'};
+    if(!inSession) return{t:'gold',m:'🟡 Outside your window. A+ setups print inside 9:30–11:00 ET — wait for yours.',n:'Patience is a position.'};
+    if(last.length===2&&last[0].pnl<0&&last[1].pnl<0) return{t:'gold',m:'🟡 Two losses back to back. Slow down — next entry only if it\'s clean A+.',n:'Don\'t revenge trade.'};
+    if(last.length>=1&&last[last.length-1].pnl>0&&todayPnl>0) return{t:'green',m:'🟢 Green and in your window. Let winners hit target, cut at stop, no improvising.',n:'Keep it boring.'};
+    return{t:'gold',m:'🟢 Session live on '+s.symbol+'. Only pull the trigger on 2R+. No A+, no trade.',n:'Today: '+fmt(todayPnl)+' · '+todays.length+'/'+s.limit+' trades.'};
+  })();
+
+  function logTrade(result){
+    if(!valid){alert("Enter entry, stop and target first.");return;}
+    if(locked){alert("Trading locked — limit reached for today.");return;}
+    const pnl=result==='win'?calc.reward:-calc.risk;
+    const trade={date:todayKey(),time:new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),
+      symbol:s.symbol,contract:s.contractLabel,entry:e,stop:st,target:tg,contracts:c,rr:calc.rr,result,pnl,note:form.note.trim()};
+    setS(prev=>Object.assign({},prev,{trades:[...prev.trades,trade]}));
+    setForm({entry:"",stop:"",target:"",contracts:String(c),note:""});
+  }
+  function delTrade(i){setS(prev=>Object.assign({},prev,{trades:prev.trades.filter((_,j)=>j!==i)}));}
+  function resetAll(){if(confirm("Erase all trades, notes and reset?"))setS(Object.assign({},DEFAULT));}
+
+  /* svg curve */
+  let curveSvg;
+  if(pts.length<2){curveSvg=<line x1="0" y1="45" x2="300" y2="45" stroke="#243041"/>;}
+  else{let min=Math.min(...pts),max=Math.max(...pts),pad=(max-min)*0.1||1;min-=pad;max+=pad;
+    const W=300,H=90,sx=i=>i*(W/(pts.length-1)),sy=v=>H-((v-min)/(max-min))*H;
+    const d=pts.map((v,i)=>(i?'L':'M')+sx(i).toFixed(1)+' '+sy(v).toFixed(1)).join(' ');
+    const upc=pts[pts.length-1]>=s.startEq,col=upc?'#3fb27f':'#e0625f';
+    curveSvg=<g><path d={d+' L300 90 L0 90 Z'} fill={col} opacity="0.08"/>
+      <line x1="0" y1={sy(s.startEq).toFixed(1)} x2="300" y2={sy(s.startEq).toFixed(1)} stroke="#243041" strokeDasharray="3 3"/>
+      <path d={d} fill="none" stroke={col} strokeWidth="2"/></g>;}
+
+  const Field=({lbl,k,ph})=> <div><label>{lbl}</label>
+    <input inputMode="decimal" placeholder={ph} value={form[k]} onChange={ev=>setForm(Object.assign({},form,{[k]:ev.target.value}))}/></div>;
+
+  return <div>
+    <div className="topline">
+      <h1>{s.symbol} <span className="accent">Coach</span></h1>
+      <span className={"flag "+(inSession?"on":"off")}>{inSession?"SESSION OPEN":"SESSION CLOSED"}</span>
+    </div>
+    <div className="sub">{(SYMBOLS[s.symbol]||{}).name} · {s.contractLabel} · Apex PA Discipline System</div>
+
+    {/* SYMBOL — plug & play */}
+    <div className="card">
+      <h3>Instrument</h3>
+      <div className="symbar">
+        <div><label>Symbol</label>
+          <select value={s.symbol} onChange={ev=>setSymbol(ev.target.value)}>
+            {Object.keys(SYMBOLS).map(k=><option key={k} value={k}>{k} — {SYMBOLS[k].name}</option>)}
+          </select></div>
+        <div><label>Contract</label>
+          <input value={s.contractLabel} onChange={ev=>up({contractLabel:ev.target.value})}/></div>
+      </div>
+      <div className="mini">{s.tick} tick = {fmt(s.tickVal)} / contract. Override specs in Settings for anything custom.</div>
+    </div>
+
+    <div className="tabs">
+      {["trade","journal","settings"].map(x=>
+        <button key={x} className={tab===x?"active":""} onClick={()=>setTab(x)}>{x[0].toUpperCase()+x.slice(1)}</button>)}
+    </div>
+
+    {tab==="trade" && <div>
+      <div className={"coach "+coach.t}>
+        <div className="lbl">Coach</div>
+        <div className="msg">{coach.m}</div>
+        <div className="cnote">{coach.n}</div>
+      </div>
+
+      <div className="card">
+        <h3>Account</h3>
+        <div className="grid3">
+          <div className="stat"><div className="k">Equity</div><div className="v">{fmt(equity)}</div></div>
+          <div className="stat"><div className="k">Today PnL</div><div className={"v "+(todayPnl>0?"pos":todayPnl<0?"neg":"")}>{fmt(todayPnl)}</div></div>
+          <div className="stat"><div className="k">Max DD</div><div className="v">{fmt(maxDD)}</div></div>
+        </div>
+        <div className="barhead" style={{marginTop:14}}><span>Progress to goal</span><span>{fmt0(Math.max(0,totalPnl))} / {fmt0(s.goal)}</span></div>
+        <div className="bar"><span style={{width:(Math.max(0,Math.min(1,totalPnl/s.goal))*100).toFixed(0)+'%'}}/></div>
+        <svg viewBox="0 0 300 90" preserveAspectRatio="none">{curveSvg}</svg>
+      </div>
+
+      <div className="card">
+        <h3>Trade Builder</h3>
+        <div className="row"><Field lbl="Entry" k="entry" ph="0.00"/><Field lbl="Stop" k="stop" ph="0.00"/></div>
+        <div className="row"><Field lbl="Target" k="target" ph="0.00"/>
+          <div><label>Contracts</label><input inputMode="numeric" value={form.contracts} onChange={ev=>setForm(Object.assign({},form,{contracts:ev.target.value}))}/></div></div>
+        <div><label>Note (why this trade?)</label>
+          <input value={form.note} placeholder="setup, level, context…" onChange={ev=>setForm(Object.assign({},form,{note:ev.target.value}))}/></div>
+        {calc && <div className="verdict">{setupMsg} &nbsp;<span className="score">{setupScore}/100</span>
+          <div className="mini">R:R {calc.rr.toFixed(2)} · risk {fmt(calc.risk)} · reward {fmt(calc.reward)}</div></div>}
+        <div className="btns">
+          <button className="b-win" disabled={locked} onClick={()=>logTrade('win')}>Log Win</button>
+          <button className="b-loss" disabled={locked} onClick={()=>logTrade('loss')}>Log Loss</button>
+        </div>
+      </div>
+
+      <div className="card">
+        <h3>Performance</h3>
+        <div className="grid3">
+          <div className="stat"><div className="k">Win Rate</div><div className="v">{s.trades.length?Math.round(wins/s.trades.length*100):0}%</div></div>
+          <div className="stat"><div className="k">Profit Factor</div><div className="v">{pf}</div></div>
+          <div className="stat"><div className="k">Avg R</div><div className="v">{avgr.toFixed(1)}R</div></div>
+        </div>
+        <div className="grid3" style={{marginTop:12}}>
+          <div className="stat"><div className="k">Trades</div><div className="v">{s.trades.length}</div></div>
+          <div className="stat"><div className="k">Wins</div><div className="v">{wins}</div></div>
+          <div className="stat"><div className="k">Losses</div><div className="v">{losses}</div></div>
+        </div>
+      </div>
+    </div>}
+
+    {tab==="journal" && <div>
+      <div className="card">
+        <h3>Daily Note — {todayKey()}</h3>
+        <textarea placeholder="How did you trade today? What did the market do? What will you do differently?"
+          value={s.journal[todayKey()]||""}
+          onChange={ev=>up({journal:Object.assign({},s.journal,{[todayKey()]:ev.target.value})})}/>
+        <div className="mini">Saved automatically. One note per day.</div>
+      </div>
+      <div className="card">
+        <h3>Trade Log</h3>
+        {!s.trades.length ? <div className="empty">No trades yet.</div> :
+          <table><thead><tr><th>Time</th><th>Sym</th><th>R:R</th><th>Result</th><th>PnL</th><th></th></tr></thead>
+          <tbody>{s.trades.map((t,i)=>
+            <tr key={i}><td>{t.time}{t.note?<div className="note">{t.note}</div>:null}</td>
+              <td>{t.symbol}</td><td>{t.rr.toFixed(1)}R</td>
+              <td className={t.pnl>=0?"pos":"neg"}>{t.result==='win'?'WIN':'LOSS'}</td>
+              <td className={t.pnl>=0?"pos":"neg"}>{fmt(t.pnl)}</td>
+              <td><button className="del" onClick={()=>delTrade(i)}>×</button></td></tr>)}
+          </tbody></table>}
+      </div>
+    </div>}
+
+    {tab==="settings" && <div className="card">
+      <h3>Settings</h3>
+      <div className="row">
+        <div><label>Starting equity ($)</label><input inputMode="numeric" value={s.startEq} onChange={ev=>up({startEq:+ev.target.value||0})}/></div>
+        <div><label>Profit goal ($)</label><input inputMode="numeric" value={s.goal} onChange={ev=>up({goal:+ev.target.value||0})}/></div>
+      </div>
+      <div className="row">
+        <div><label>Daily trade limit</label><input inputMode="numeric" value={s.limit} onChange={ev=>up({limit:+ev.target.value||1})}/></div>
+        <div><label>Daily loss limit ($)</label><input inputMode="numeric" value={s.loss} onChange={ev=>up({loss:+ev.target.value||0})}/></div>
+      </div>
+      <div className="row">
+        <div><label>Tick size (override)</label><input inputMode="decimal" value={s.tick} onChange={ev=>up({tick:+ev.target.value||0})}/></div>
+        <div><label>$ per tick (override)</label><input inputMode="decimal" value={s.tickVal} onChange={ev=>up({tickVal:+ev.target.value||0})}/></div>
+      </div>
+      <div className="btns"><button className="b-ghost" onClick={resetAll}>Reset All Data</button><button className="b-ghost" onClick={()=>setTab("trade")}>Done</button></div>
+      <div className="mini">Changes save instantly. Limits are your own guardrails, not official Apex thresholds.</div>
+    </div>}
+
+    <div className="sub" style={{marginTop:18,opacity:.6}}>Built for discipline. Stop when the rule says stop.</div>
+  </div>;
+}
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
